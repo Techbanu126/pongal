@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>இனிய பொங்கல் 🎆</title>
+
+<!-- React -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  background:radial-gradient(circle,#fff,#ffe0b2);
+  overflow:hidden;
+  font-family:'Hind Madurai',sans-serif;
+}
+.bg{position:fixed;inset:0;pointer-events:none}
+.app{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+h1{color:#FF4500;font-size:2.4rem}
+p{color:#555}
+
+/* Rocket */
+.rocket{
+  position:absolute;
+  bottom:-40px;
+  width:6px;height:22px;
+  background:white;
+  animation:launch 1s ease-out forwards;
+}
+@keyframes launch{to{transform:translateY(-80vh)}}
+
+/* Particles */
+.particle{
+  position:absolute;
+  animation:explode 1.4s ease-out forwards;
+}
+@keyframes explode{
+  to{transform:translate(var(--x),var(--y)) scale(2);opacity:0}
+}
+
+/* Funny Pongal Animations */
+.funny{
+  position:absolute;
+  font-size:2rem;
+  animation:fun 6s linear infinite;
+}
+@keyframes fun{
+  0%{transform:translateY(100vh) rotate(0deg);opacity:1}
+  100%{transform:translateY(-120vh) rotate(360deg);opacity:0}
+}
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+
+/* AUDIO UNLOCK SYSTEM */
+let audioUnlocked=false;
+function unlockAudio(){
+  if(audioUnlocked) return;
+  audioUnlocked=true;
+  const a=new Audio();
+  a.play().catch(()=>{});
+}
+
+/* SOUND PLAYER (CLONE SAFE) */
+function playSound(url){
+  if(!audioUnlocked) return;
+  const a=new Audio(url);
+  a.currentTime=0;
+  a.play().catch(()=>{});
+}
+
+/* Generate fireworks */
+function generateBlast(){
+  const count=40+Math.random()*60;
+  const spread=60+Math.random()*160;
+  return Array.from({length:count},(_,i)=>{
+    const a=(360/count)*i;
+    const r=Math.random()*spread;
+    return [
+      Math.cos(a*Math.PI/180)*r,
+      Math.sin(a*Math.PI/180)*r
+    ];
+  });
+}
+
+/* Funny Pongal Emojis */
+const funnyIcons=[
+  "🌾","🍚","🥣","🐄","☀️","🪔","🎉","😄","🐮","🌻",
+  "🔥","🍯","🥥","🌽","🎊","✨","💥","😜","😆","😁"
+];
+
+function Fireworks({fire,x,y}){
+  const [rocket,setRocket]=useState(null);
+  const [parts,setParts]=useState([]);
+
+  useEffect(()=>{
+    if(!fire) return;
+
+    playSound("https://www.soundjay.com/mechanical/rocket-launch-1.mp3");
+    setRocket({x});
+
+    setTimeout(()=>{
+      playSound("https://www.soundjay.com/explosion/explosion-01.mp3");
+
+      const shape=generateBlast();
+      const colors=["#FFD700","#FF5722","#4CAF50","#2196F3","#E91E63","#9C27B0"];
+      setParts(shape.map(p=>({
+        id:Math.random(),
+        left:x,
+        top:y,
+        x:p[0]+"px",
+        y:p[1]+"px",
+        size:6+Math.random()*10,
+        color:colors[Math.floor(Math.random()*colors.length)]
+      })));
+
+      setRocket(null);
+      setTimeout(()=>setParts([]),1400);
+    },900);
+  },[fire]);
+
+  return(
+    <>
+      {rocket && <div className="rocket" style={{left:rocket.x+"px"}}/>}
+      {parts.map(p=>(
+        <div key={p.id} className="particle"
+          style={{
+            left:p.left+"px",
+            top:p.top+"px",
+            width:p.size,
+            height:p.size,
+            background:p.color,
+            "--x":p.x,
+            "--y":p.y,
+            borderRadius:"50%"
+          }}/>
+      ))}
+    </>
+  );
+}
+
+function FunnyPongal(){
+  return Array.from({length:50}).map((_,i)=>(
+    <div key={i} className="funny"
+      style={{
+        left:Math.random()*100+"vw",
+        animationDelay:Math.random()*6+"s"
+      }}>
+      {funnyIcons[Math.floor(Math.random()*funnyIcons.length)]}
+    </div>
+  ));
+}
+
+function App(){
+  const [fire,setFire]=useState(0);
+  const [pos,setPos]=useState({x:0,y:0});
+
+  useEffect(()=>{
+    const trigger=e=>{
+      unlockAudio();
+      playSound("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+
+      const t=e.touches?.[0]||e;
+      setPos({x:t.clientX,y:t.clientY});
+      setFire(v=>v+1);
+    };
+    window.addEventListener("click",trigger);
+    window.addEventListener("touchstart",trigger);
+    return()=>{
+      window.removeEventListener("click",trigger);
+      window.removeEventListener("touchstart",trigger);
+    };
+  },[]);
+
+  return(
+    <>
+      <div className="bg">
+        <Fireworks fire={fire} x={pos.x} y={pos.y}/>
+        <FunnyPongal/>
+      </div>
+
+      <div className="app">
+        <h1>🌾 இனிய பொங்கல் வாழ்த்துகள் 🌾</h1>
+        <p>🎆😄அன்பும் ஆசையும் பொங்க
+இன்பமும் இனிமையும் பொங்க
+உங்கள் வீட்டில் மகிழ்ச்சி பொங்க
+அறுவடைத் திருநாள்
+பொங்கல் நன்னாளில்
+தமிழர்கள் வாழ்வில்
+அன்பும் அமைதியும்
+நலமும் வளமும் பெருகட்டும் தித்திக்கும் கரும்பை போல
+உங்கள் வாழ்வு மகிழ்ச்சியில்
+இனிக்கட்டும் இனிய
+தைப்பொங்கல் நல்வாழ்த்துக்கள் 🎆😄</p>
+        <p>Touch Anywhere</p>
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
